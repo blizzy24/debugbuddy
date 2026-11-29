@@ -16,7 +16,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
-        value: "20"
+        value: "22"
 
       # Supabase. The service role key bypasses RLS - server side only.
       - key: SUPABASE_URL
@@ -44,7 +44,7 @@ services:
     region: singapore
     image:
       # Pinned on purpose: `latest` lets Render serve a stale cached image.
-      url: docker.io/n8nio/n8n:1.69.2
+      url: docker.io/n8nio/n8n:2.49.5
     envVars:
       - key: N8N_PORT
         value: "10000"
@@ -65,14 +65,18 @@ services:
         value: postgresdb
       - key: DB_POSTGRESDB_SCHEMA
         value: n8n
+      # Session pooler, not the direct db.*.supabase.co host: Render has no
+      # outbound IPv6 and the direct host is IPv6-only on the free plan.
+      # Session mode (5432), not transaction mode (6543): n8n runs schema
+      # migrations and needs prepared statements.
       - key: DB_POSTGRESDB_HOST
-        sync: false
+        value: aws-0-ap-northeast-1.pooler.supabase.com
       - key: DB_POSTGRESDB_PORT
         value: "5432"
       - key: DB_POSTGRESDB_DATABASE
         value: postgres
       - key: DB_POSTGRESDB_USER
-        sync: false
+        value: postgres.xbdqbvtotfdxhsxgzzlk
       - key: DB_POSTGRESDB_PASSWORD
         sync: false
       - key: DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED
